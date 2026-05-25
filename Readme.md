@@ -1,6 +1,6 @@
 # Hermetica Store
 
-Une librairie Django dédiée à la philosophie hermétique, l'alchimie et les études ésotériques.
+Un WebStore dédiée à la philosophie hermétique, l'alchimie et les études ésotériques.
 
 ![Hermetica Store](<des screens/home.png>)
 
