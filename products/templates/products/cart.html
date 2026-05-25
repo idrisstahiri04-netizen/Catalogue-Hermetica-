@@ -1,16 +1,17 @@
 {% extends "products/layout.html" %}
 
-{% block title %}Mon Panier{% endblock %}
+{% block title %}Mon Panier - Hermetica Store{% endblock %}
 
 {% block content %}
 <div class="cart-panel">
-    <h2>Votre Panier</h2>
+    <p class="eyebrow mb-2">Commande en cours</p>
+    <h2>Votre panier</h2>
 
     {% if cart_items %}
         <table class="table table-striped align-middle mt-4">
             <thead>
                 <tr>
-                    <th>Produit</th>
+                    <th>Livre</th>
                     <th>Prix</th>
                     <th>Quantité</th>
                     <th>Sous-total</th>
@@ -26,7 +27,22 @@
                             </a>
                         </td>
                         <td>{{ item.product.price }} MAD</td>
-                        <td>{{ item.quantity }}</td>
+                        <td>
+                            <form method="post" action="{% url 'update_cart' item.product.id %}" class="cart-quantity-form">
+                                {% csrf_token %}
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    min="0"
+                                    max="{{ item.product.stock }}"
+                                    value="{{ item.quantity }}"
+                                    class="form-control form-control-sm"
+                                    aria-label="Quantite pour {{ item.product.name }}">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">
+                                    Mettre a jour
+                                </button>
+                            </form>
+                        </td>
                         <td>{{ item.subtotal }} MAD</td>
                         <td class="text-end">
                             <form method="post" action="{% url 'remove_from_cart' item.product.id %}">
@@ -48,9 +64,17 @@
             </tfoot>
         </table>
     {% else %}
-        <p>Ceci est votre panier d'achat. Actuellement, il est vide.</p>
+        <p>Votre panier est vide. Retournez dans la bibliotheque pour choisir quelques titres hermetiques.</p>
     {% endif %}
 
-    <a href="{% url 'product_list' %}" class="btn btn-primary">Continuer mes achats</a>
+    <div class="product-actions">
+        <a href="{% url 'product_list' %}" class="btn btn-primary">Retour a la bibliotheque</a>
+        {% if cart_items %}
+            <form method="post" action="{% url 'clear_cart' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">Vider le panier</button>
+            </form>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

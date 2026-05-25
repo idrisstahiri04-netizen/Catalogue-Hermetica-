@@ -1,45 +1,40 @@
 from django.contrib import admin
 
-# Register your models here.
-from .models import Product, Category
+from .models import Category, Product
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'created_at', 'product_count')
     search_fields = ('name', 'description')
     ordering = ('-created_at',)
-    
+
     def product_count(self, obj):
         return obj.products.count()
+
     product_count.short_description = 'Nombre de produits'
+
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category', 'price', 'stock', 'is_in_stock', 'created_at')
-    list_filter = ('category', 'created_at', 'stock')
-    search_fields = ('name', 'description')
+    list_display = ('name', 'author', 'category', 'price', 'stock', 'is_active', 'created_at')
+    list_filter = ('category', 'is_active', 'created_at', 'stock')
+    search_fields = ('name', 'author', 'description')
     ordering = ('-created_at',)
-    readonly_fields = ('created_at',)
-    
+    readonly_fields = ('created_at', 'updated_at')
+
     fieldsets = (
-        ('Informations Produit', {
-            'fields': ('name', 'description', 'category')
+        ('Informations Livre', {
+            'fields': ('name', 'author', 'description', 'category')
         }),
         ('Prix et Stock', {
-            'fields': ('price', 'stock')
+            'fields': ('price', 'stock', 'is_active')
         }),
-        ('Image', {
+        ('Couverture', {
             'fields': ('image',)
         }),
         ('Métadonnées', {
-            'fields': ('created_at',),
+            'fields': ('created_at', 'updated_at'),
             'classes': ('collapse',)
         }),
     )
-    
-    def is_in_stock(self, obj):
-        return obj.stock > 0
-    is_in_stock.boolean = True
-    is_in_stock.short_description = 'En stock'
-
-

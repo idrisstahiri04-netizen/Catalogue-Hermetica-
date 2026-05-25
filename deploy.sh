@@ -1,115 +1,44 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Deployment Script for ZenithCore E-Commerce
+set -euo pipefail
 
-set -e
-
-echo "======================================"
-echo "ZenithCore Deployment Script"
-echo "======================================"
-
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Function to print colored output
-print_status() {
-    echo -e "${GREEN}[✓]${NC} $1"
+info() {
+    printf '[INFO] %s\n' "$1"
 }
 
-print_error() {
-    echo -e "${RED}[✗]${NC} $1"
+warn() {
+    printf '[WARN] %s\n' "$1"
 }
 
-print_warning() {
-    echo -e "${YELLOW}[!]${NC} $1"
-}
-
-# Check if Docker is installed
-if ! command -v docker &> /dev/null; then
-    print_error "Docker is not installed!"
-    echo ""
-    echo "Installation instructions:"
-    echo "1. Ubuntu/Debian:"
-    echo "   sudo apt-get update"
-    echo "   sudo apt-get install -y docker.io docker-compose"
-    echo "   sudo usermod -aG docker \$USER"
-    echo ""
-    echo "2. macOS:"
-    echo "   brew install docker docker-compose"
-    echo "   # Install Docker Desktop from https://www.docker.com/products/docker-desktop"
-    echo ""
-    echo "3. Windows:"
-    echo "   Download Docker Desktop from https://www.docker.com/products/docker-desktop"
+fail() {
+    printf '[ERROR] %s\n' "$1" >&2
     exit 1
-fi
+}
 
-print_status "Docker is installed"
+command -v docker >/dev/null 2>&1 || fail "Docker is not installed."
+docker compose version >/dev/null 2>&1 || fail "Docker Compose is not installed."
 
-# Check if Docker Compose is installed
-if ! command -v docker-compose &> /dev/null; then
-    print_error "Docker Compose is not installed!"
-    print_warning "Please install Docker Compose first"
-    exit 1
-fi
-
-print_status "Docker Compose is installed"
-
-# Create .env file if it doesn't exist
 if [ ! -f .env ]; then
-    print_warning ".env file not found. Creating from .env.example..."
+    warn ".env not found. Creating it from .env.example."
     cp .env.example .env
-    print_warning "Please update .env with your configuration"
+    warn "Review .env before using this for a real production deployment."
 fi
 
-print_status ".env file ready"
+info "Building and starting services..."
+docker compose up -d --build
 
-# Build and start containers
-echo ""
-echo "======================================"
-echo "Building Docker images..."
-echo "======================================"
-docker-compose build
+info "Waiting for the Django service..."
+docker compose exec -T web python manage.py check
 
-echo ""
-echo "======================================"
-echo "Starting services..."
-echo "======================================"
-docker-compose up -d
+if grep -q '^DJANGO_SUPERUSER_USERNAME=' .env; then
+    info "Creating the configured Django superuser if possible..."
+    docker compose exec -T web python manage.py createsuperuser --noinput || true
+else
+    warn "No DJANGO_SUPERUSER_* values found in .env; skipping automatic superuser creation."
+    warn "Create one later with: docker compose exec web python manage.py createsuperuser"
+fi
 
-# Wait for database to be ready
-print_status "Waiting for database to be ready..."
-sleep 5
-
-# Run migrations
-echo ""
-echo "======================================"
-echo "Running database migrations..."
-echo "======================================"
-docker-compose exec -T web python manage.py migrate
-
-# Create superuser
-print_status "Creating superuser..."
-docker-compose exec web python manage.py createsuperuser
-
-# Collect static files
-print_status "Collecting static files..."
-docker-compose exec -T web python manage.py collectstatic --noinput
-
-echo ""
-echo "======================================"
-echo "Deployment Complete!"
-echo "======================================"
-echo ""
-print_status "Services are running:"
-echo "  Web Application: http://localhost"
-echo "  Admin Panel: http://localhost/admin"
-echo "  API: http://localhost/api"
-echo ""
-echo "Useful commands:"
-echo "  View logs:     docker-compose logs -f web"
-echo "  Stop services: docker-compose down"
-echo "  Restart:       docker-compose restart"
-echo ""
+info "Deployment complete."
+info "Application: http://localhost"
+info "Admin:       http://localhost/admin"
+info "Logs:        docker compose logs -f web"

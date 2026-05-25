@@ -1,14 +1,14 @@
-# ZenithCore E-Commerce Platform
+# Hermetica Store
 
-A modern, scalable Django e-commerce platform with product management, shopping cart, and user authentication.
+Hermetica Store is a Django bookstore focused on hermetic philosophy, alchemy, and esoteric studies. It includes authentication, cart flows, admin management, Docker deployment, and a seeded catalog of real hermetic titles with cover art.
 
 ## Features
 
-- ✅ Product catalog with categories
+- ✅ Hermetic book catalog with themed collections
 - ✅ Shopping cart functionality
 - ✅ User authentication and profiles
-- ✅ Admin dashboard with advanced controls
-- ✅ Pagination and product filtering
+- ✅ Admin dashboard for books and collections
+- ✅ Seed command with a curated Hermetica catalog
 - ✅ Responsive design
 - ✅ Docker deployment ready
 - ✅ PostgreSQL database
@@ -21,12 +21,12 @@ A modern, scalable Django e-commerce platform with product management, shopping 
 - **Database**: PostgreSQL
 - **Web Server**: Nginx
 - **Containerization**: Docker & Docker Compose
-- **Python**: 3.11+
+- **Python**: 3.12+
 
 ## Local Development Setup
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.12+
 - pip
 - virtualenv (recommended)
 
@@ -64,7 +64,12 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-7. **Run development server**
+7. **Seed the catalog**
+```bash
+python manage.py seed_store
+```
+
+8. **Run development server**
 ```bash
 python manage.py runserver
 ```
@@ -93,17 +98,24 @@ cp .env.example .env
 
 3. **Build and start containers**
 ```bash
-docker-compose up -d
+docker compose up -d --build
 ```
 
-4. **Run migrations**
+The web container runs migrations and collects static files on startup.
+
+4. **Seed the Hermetica catalog**
 ```bash
-docker-compose exec web python manage.py migrate
+docker compose exec web python manage.py seed_store
 ```
 
 5. **Create superuser**
 ```bash
-docker-compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py createsuperuser
+```
+
+Alternatively, run the deployment helper:
+```bash
+./deploy.sh
 ```
 
 6. **Access the application**
@@ -114,19 +126,19 @@ docker-compose exec web python manage.py createsuperuser
 
 ```bash
 # View logs
-docker-compose logs -f web
+docker compose logs -f web
 
 # Access container shell
-docker-compose exec web bash
+docker compose exec web bash
 
 # Stop containers
-docker-compose down
+docker compose down
 
 # Rebuild images
-docker-compose build --no-cache
+docker compose build --no-cache
 
 # View running containers
-docker-compose ps
+docker compose ps
 ```
 
 ## Project Structure
@@ -146,7 +158,8 @@ ecommerce_projet/
 │   ├── views.py         # Authentication views
 │   ├── forms.py         # Registration form
 │   └── templates/       # Account templates
-├── images/              # Product images
+├── media/               # Runtime uploaded media
+├── products/catalog_assets/ # Versioned demo book covers
 ├── staticfiles/         # Static files (CSS, JS)
 ├── docker-compose.yaml  # Docker configuration
 ├── Dockerfile          # Docker image definition
@@ -205,81 +218,45 @@ DB_USER=postgres
 DB_PASSWORD=secure_password_here
 ```
 
-## Admin Interface
+## Catalog Sources
 
-Access the admin panel at `/admin` with superuser credentials.
+The demo catalog was curated from Open Library search and cover endpoints, then imported into local catalog assets for reliable Docker seeding:
 
-### Admin Features
-- Full product management
-- Category management with product counts
-- Stock status indicators
-- Advanced filtering and search
-- Bulk actions
+- Open Library book pages: `openlibrary.org/books/...`
+- Open Library covers: `covers.openlibrary.org`
 
-## API Endpoints
+## Recommended Final Steps
 
-### Products
-- `GET /` - Product list with pagination
-- `GET /<product_id>/` - Product detail
-- `GET /categories/` - Category list
-- `GET /categories/<category_id>/` - Category products
-
-### Shopping Cart
-- `GET /cart/` - View cart
-- `POST /cart/add/<product_id>/` - Add to cart
-- `POST /cart/remove/<product_id>/` - Remove from cart
-- `POST /cart/update/<product_id>/` - Update quantity
-- `POST /cart/clear/` - Clear cart
-
-### Accounts
-- `GET /accounts/signup/` - Sign up
-- `GET /accounts/login/` - Login
-- `GET /accounts/logout/` - Logout
-- `GET /accounts/profile/` - User profile
-
-## Performance Optimizations
-
-- Database query optimization with select_related
-- Static file caching with Nginx
-- Database connection pooling
-- Gzip compression enabled
-- Image lazy loading ready
-
-## Security Checklist for Production
-
-- [ ] Change SECRET_KEY
-- [ ] Set DEBUG=False
-- [ ] Configure ALLOWED_HOSTS properly
-- [ ] Use environment variables for sensitive data
-- [ ] Enable SSL/TLS certificates
-- [ ] Configure secure database credentials
-- [ ] Run security checks: `python manage.py check --deploy`
-- [ ] Keep dependencies updated
+- Set a strong `SECRET_KEY` in `.env`
+- Run `docker compose exec web python manage.py migrate`
+- Run `docker compose exec web python manage.py seed_store`
+- Create or update your superuser
+- Commit and push once the UI and seeded data look correct
 
 ## Troubleshooting
 
 ### Database Connection Error
 ```bash
 # Check if PostgreSQL container is running
-docker-compose ps
+docker compose ps
 
 # Check logs
-docker-compose logs db
+docker compose logs db
 ```
 
 ### Static Files Not Loading
 ```bash
 # Collect static files
-docker-compose exec web python manage.py collectstatic --noinput
+docker compose exec web python manage.py collectstatic --noinput
 
 # Restart Nginx
-docker-compose restart nginx
+docker compose restart nginx
 ```
 
 ### Permission Issues
 ```bash
 # Fix file permissions
-docker-compose exec web chown -R appuser:appuser /code
+docker compose exec web chown -R appuser:appuser /code
 ```
 
 ## Contributing

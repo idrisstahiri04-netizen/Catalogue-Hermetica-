@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Category(models.Model):
     name = models.CharField(max_length=255, unique=True)
     description = models.TextField(blank=True, null=True)
@@ -13,9 +14,10 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
-# Create your models here.
+
 class Product(models.Model):
     name = models.CharField(max_length=255)
+    author = models.CharField(max_length=255, blank=True)
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.PositiveIntegerField(default=0)
@@ -34,6 +36,6 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
-    
+
     def is_available(self):
         return self.stock > 0 and self.is_active

@@ -2,47 +2,84 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render, get_object_or_404
+from django.db.models import Count, Q
 from django.core.paginator import Paginator
-from .models import Product, Category
+from django.shortcuts import get_object_or_404, redirect, render
 
-# Create your views here.
+from .models import Category, Product
+
+
+def _active_categories():
+    return Category.objects.annotate(
+        product_total=Count('products', filter=Q(products__is_active=True), distinct=True)
+    ).filter(product_total__gt=0)
+
+
 def product_list(request):
-    """Display all products with pagination"""
-    products_list = Product.objects.all().order_by('-created_at')
-    paginator = Paginator(products_list, 12)  # 12 products per page
-    page_number = request.GET.get('page')
-    products = paginator.get_page(page_number)
-    return render(request, 'products/product_list.html', {'products': products})
-def product_detail(request, product_id):
-    """Display detailed information about a product"""
-    product = get_object_or_404(Product, id=product_id)
-    related_products = Product.objects.filter(category=product.category).exclude(id=product_id)[:4]
-    return render(request, 'products/product_detail.html', {'product': product, 'related_products': related_products})
-
-def category_list(request):
-    categories = Category.objects.all()
-    return render(request, 'products/category_list.html', {'categories': categories})
-
-def category_detail(request, category_id):
-    """Display products filtered by category with pagination"""
-    category = get_object_or_404(Category, id=category_id)
-    products_list = Product.objects.filter(category=category).order_by('-created_at')
+    """Display active products with pagination."""
+    products_list = Product.objects.filter(is_active=True).select_related('category')
     paginator = Paginator(products_list, 12)
     page_number = request.GET.get('page')
     products = paginator.get_page(page_number)
-    return render(request, 'products/category_detail.html', {'category': category, 'products': products})
+    categories = _active_categories().order_by('name')
+    featured_products = Product.objects.filter(is_active=True).select_related('category')[:3]
+    context = {
+        'products': products,
+        'featured_categories': categories[:4],
+        'featured_products': featured_products,
+        'catalog_total': products_list.count(),
+        'category_total': categories.count(),
+    }
+    return render(request, 'products/product_list.html', context)
 
 
-@login_required # Cette ligne force l'utilisateur à être connecté pour voir son panier
+def product_detail(request, product_id):
+    """Display detailed information about a product."""
+    product = get_object_or_404(
+        Product.objects.select_related('category'),
+        id=product_id,
+        is_active=True,
+    )
+    related_products = (
+        Product.objects.filter(category=product.category, is_active=True)
+        .exclude(id=product_id)
+        .select_related('category')[:4]
+    )
+    return render(request, 'products/product_detail.html', {'product': product, 'related_products': related_products})
+
+
+def category_list(request):
+    categories = _active_categories().order_by('name')
+    return render(request, 'products/category_list.html', {'categories': categories})
+
+
+def category_detail(request, category_id):
+    """Display active products filtered by category with pagination."""
+    category = get_object_or_404(Category, id=category_id)
+    products_list = Product.objects.filter(category=category, is_active=True).select_related('category')
+    paginator = Paginator(products_list, 12)
+    page_number = request.GET.get('page')
+    products = paginator.get_page(page_number)
+    related_categories = _active_categories().exclude(id=category.id).order_by('name')[:3]
+    return render(
+        request,
+        'products/category_detail.html',
+        {'category': category, 'products': products, 'related_categories': related_categories},
+    )
+
+
+@login_required
 def cart(request):
     cart = request.session.get("cart", {})
-    products = Product.objects.filter(id__in=cart.keys())
+    products = Product.objects.filter(id__in=cart.keys(), is_active=True)
     cart_items = []
     total = Decimal("0.00")
 
     for product in products:
         quantity = cart.get(str(product.id), 0)
+        if quantity < 1:
+            continue
+        quantity = min(quantity, product.stock)
         subtotal = product.price * quantity
         total += subtotal
         cart_items.append({
@@ -59,12 +96,16 @@ def cart(request):
 
 @login_required
 def add_to_cart(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, is_active=True)
 
     if request.method == "POST":
+        if product.stock < 1:
+            messages.warning(request, f"{product.name} n'est pas disponible.")
+            return redirect("product_detail", product_id=product.id)
+
         cart = request.session.get("cart", {})
         product_id_key = str(product.id)
-        cart[product_id_key] = cart.get(product_id_key, 0) + 1
+        cart[product_id_key] = min(cart.get(product_id_key, 0) + 1, product.stock)
         request.session["cart"] = cart
         request.session.modified = True
         messages.success(request, f"{product.name} a été ajouté au panier.")
@@ -75,7 +116,7 @@ def add_to_cart(request, product_id):
 
 @login_required
 def remove_from_cart(request, product_id):
-    """Remove a product from the cart"""
+    """Remove a product from the cart."""
     product = get_object_or_404(Product, id=product_id)
 
     if request.method == "POST":
@@ -94,7 +135,7 @@ def remove_from_cart(request, product_id):
 
 @login_required
 def clear_cart(request):
-    """Clear the entire cart"""
+    """Clear the entire cart."""
     if request.method == "POST":
         request.session["cart"] = {}
         request.session.modified = True
@@ -104,31 +145,28 @@ def clear_cart(request):
 
 @login_required
 def update_cart_quantity(request, product_id):
-    """Update product quantity in cart"""
-    product = get_object_or_404(Product, id=product_id)
-    
+    """Update product quantity in cart."""
+    product = get_object_or_404(Product, id=product_id, is_active=True)
+
     if request.method == "POST":
         quantity = request.POST.get('quantity', 1)
         try:
             quantity = int(quantity)
-            if quantity < 1:
-                quantity = 1
-            elif quantity > product.stock:
+            if quantity > product.stock:
                 quantity = product.stock
                 messages.warning(request, f"Quantité limitée au stock disponible: {product.stock}")
-            
+
             cart = request.session.get("cart", {})
-            if quantity == 0:
+            if quantity < 1:
                 cart.pop(str(product.id), None)
                 messages.success(request, f"{product.name} a été retiré du panier.")
             else:
                 cart[str(product.id)] = quantity
                 messages.success(request, f"Quantité mise à jour pour {product.name}.")
-            
+
             request.session["cart"] = cart
             request.session.modified = True
         except ValueError:
             messages.error(request, "Quantité invalide.")
-    
-    return redirect("cart")
 
+    return redirect("cart")

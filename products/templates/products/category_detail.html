@@ -1,13 +1,87 @@
-<h1> produits dans la catégorie : {{ category.name }}</h1>
-<ul>    
-    {% for product in products %}
-        <li>
-            <h3><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
-            
-            
-        </li>
-    {% empty %}
-        <li>Aucun produit dans cette catégorie.</li>
-    {% endfor %}
-</ul>
-<a href="{% url 'category_list' %}">Retour à la liste des catégories</a>
+{% extends "products/layout.html" %}
+
+{% block title %}{{ category.name }} - Hermetica Store{% endblock %}
+
+{% block content %}
+    <section class="section-heading mb-4">
+        <div>
+            <p class="eyebrow mb-2">Collection</p>
+            <h1>{{ category.name }}</h1>
+        </div>
+        {% if category.description %}
+            <p class="section-copy">{{ category.description }}</p>
+        {% endif %}
+    </section>
+
+    <ul class="book-grid">
+        {% for product in products %}
+            <li class="book-card">
+                <a class="book-cover" href="{% url 'product_detail' product.id %}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="Couverture de {{ product.name }}">
+                    {% endif %}
+                </a>
+                <div class="book-copy">
+                    <h3>
+                        <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                    </h3>
+                    {% if product.author %}
+                        <p class="book-author">{{ product.author }}</p>
+                    {% endif %}
+                    <p class="book-description">{{ product.description|truncatechars:150 }}</p>
+                    <div class="book-meta">
+                        <span>{{ product.price }} MAD</span>
+                        <span>{{ product.stock }} en stock</span>
+                    </div>
+                    <div class="product-actions">
+                        <a href="{% url 'product_detail' product.id %}" class="btn btn-primary btn-sm">
+                            Voir la fiche
+                        </a>
+                    </div>
+                </div>
+            </li>
+        {% empty %}
+            <li class="empty-state">Aucun livre n'est disponible dans cette collection.</li>
+        {% endfor %}
+    </ul>
+
+    {% if related_categories %}
+        <section class="related-shelf">
+            <div class="section-heading mb-3">
+                <div>
+                    <p class="eyebrow mb-2">A poursuivre</p>
+                    <h2>Autres collections</h2>
+                </div>
+            </div>
+            <div class="related-links">
+                {% for related_category in related_categories %}
+                    <a href="{% url 'category_detail' related_category.id %}" class="related-link">
+                        {{ related_category.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if products.has_other_pages %}
+        <nav aria-label="Pagination des produits de la categorie">
+            <ul class="pagination justify-content-center">
+                {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}">Precedent</a>
+                    </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        Page {{ products.number }} sur {{ products.paginator.num_pages }}
+                    </span>
+                </li>
+                {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}">Suivant</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

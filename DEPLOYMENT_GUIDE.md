@@ -1,6 +1,6 @@
-# ZenithCore Deployment Guide
+# Hermetica Store Deployment Guide
 
-Complete guide for deploying the ZenithCore e-commerce platform.
+Complete guide for deploying the Hermetica Store Django bookshop.
 
 ## Prerequisites
 

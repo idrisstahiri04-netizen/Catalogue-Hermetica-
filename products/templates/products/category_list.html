@@ -1,12 +1,37 @@
-<h1>Catégories des produits</h1>
-<ul>
-    {% for category in categories %}
-        <li>
-            <h3><a href="{% url 'category_detail' category.id %}">{{ category.name }}</a></h3>
-            <p>{{ category.description }}</p>
-        </li>
-    {% empty %}
-        <li>Aucune catégorie disponible.</li>
-    {% endfor %}
-</ul>
-<a href="{% url 'product_list' %}">Retour à la liste des produits</a>
+{% extends "products/layout.html" %}
+
+{% block title %}Collections - Hermetica Store{% endblock %}
+
+{% block content %}
+    <section class="section-heading mb-4">
+        <div>
+            <p class="eyebrow mb-2">Parcours de lecture</p>
+            <h1>Collections hermetiques</h1>
+        </div>
+        <p class="section-copy">
+            Explorez la boutique par grands axes: textes fondateurs, initiation moderne, praxis alchimique et etudes historiques.
+        </p>
+    </section>
+
+    <ul class="category-grid">
+        {% for category in categories %}
+            <li class="category-card">
+                <p class="eyebrow mb-2">Collection</p>
+                <h3>
+                    <a href="{% url 'category_detail' category.id %}">{{ category.name }}</a>
+                </h3>
+                {% if category.description %}
+                    <p class="product-meta mb-3">{{ category.description }}</p>
+                {% endif %}
+                <div class="category-footer">
+                    <span>{{ category.product_total }} titre{{ category.product_total|pluralize }}</span>
+                    <a href="{% url 'category_detail' category.id %}" class="btn btn-outline-secondary btn-sm">
+                        Voir la collection
+                    </a>
+                </div>
+            </li>
+        {% empty %}
+            <li class="empty-state">Aucune collection n'est encore disponible.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

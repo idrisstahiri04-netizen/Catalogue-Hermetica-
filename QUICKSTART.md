@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 
-# Quick Installation Guide - ZenithCore E-Commerce Platform
+# Quick Installation Guide - Hermetica Store
 # Run this to see quick setup instructions
 
 cat << 'EOF'
 
 ╔════════════════════════════════════════════════════════════════════╗
 ║                                                                    ║
-║        🚀 ZenithCore E-Commerce Platform - Quick Start 🚀         ║
+║              📚 Hermetica Store - Quick Start 📚               ║
 ║                      Version 2.0.0 Production                     ║
 ║                                                                    ║
 ╚════════════════════════════════════════════════════════════════════╝

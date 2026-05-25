@@ -1,12 +1,13 @@
 {% extends "products/layout.html" %}
 {% block title %}
-Creer un compte
+Ouvrir un compte
 {% endblock %}
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="auth-panel">
-            <h2>Creer un compte</h2>
+            <p class="eyebrow mb-2">Entrer dans la bibliotheque</p>
+            <h2>Ouvrir un compte</h2>
             <form method="post">
                 {% csrf_token %}
                 {{ form.as_p }}

@@ -1,62 +1,129 @@
 {% extends "products/layout.html" %}
 
-{% block title %}Produits - ZenithCore{% endblock %}
+{% block title %}Hermetica Store{% endblock %}
 
 {% block content %}
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-            <h1>Nos Produits</h1>
-            <p class="product-meta mb-0">Explorez les produits disponibles chez ZenithCore.</p>
+    <section class="hero-panel">
+        <div class="hero-copy">
+            <p class="eyebrow">Bibliotheque sacree et philosophie hermetique</p>
+            <h1>Hermetica Store</h1>
+            <p class="hero-lead">
+                Une selection de textes fondateurs, traductions, etudes et traites
+                autour d'Hermes Trismegistus, de l'alchimie spirituelle et de la
+                tradition hermetique.
+            </p>
+            <div class="hero-actions">
+                <a href="#catalogue" class="btn btn-primary">Explorer la collection</a>
+                <a href="{% url 'category_list' %}" class="btn btn-outline-light">Voir les collections</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>{{ catalog_total }}</strong>
+                    <span>titres en boutique</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>{{ category_total }}</strong>
+                    <span>collections thematiques</span>
+                </div>
+            </div>
+            <div class="hero-tags">
+                {% for category in featured_categories %}
+                    <a href="{% url 'category_detail' category.id %}" class="hero-tag">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+            </div>
         </div>
-        <a href="{% url 'category_list' %}" class="btn btn-outline-primary">
-            Voir les categories
-        </a>
-    </div>
-
-    <ul class="product-list">
-        {% for product in products %}
-            <li class="product-card">
-                <h3>
-                    <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
-                </h3>
-                <p class="mb-1"><strong>Prix :</strong> {{ product.price }} MAD</p>
-                <p class="product-meta mb-2">
-                    {% if product.category %}
-                        Categorie :
-                        <a href="{% url 'category_detail' product.category.id %}">
-                            {{ product.category.name }}
-                        </a>
-                    {% else %}
-                        Aucune categorie
-                    {% endif %}
-                </p>
-
-                <div>
-                    {% if product.image %}
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        <aside class="oracle-card">
+            <p class="oracle-label">Rayonnage recommande</p>
+            {% for product in featured_products %}
+                <div class="oracle-entry">
+                    <span>{{ product.name }}</span>
+                    {% if product.author %}
+                        <small>{{ product.author }}</small>
                     {% endif %}
                 </div>
+            {% endfor %}
+            <p class="oracle-note">Des ouvrages choisis pour l'etude, la contemplation et la pratique symbolique.</p>
+        </aside>
+    </section>
 
-                <div class="product-actions">
-                    <a href="{% url 'product_detail' product.id %}" class="btn btn-primary btn-sm">
-                        Voir le produit
-                    </a>
-                    {% if user.is_authenticated %}
-                        <form method="post" action="{% url 'add_to_cart' product.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-success btn-sm">
-                                Commander
-                            </button>
-                        </form>
-                    {% else %}
-                        <a href="{% url 'login' %}?next={% url 'product_detail' product.id %}" class="btn btn-warning btn-sm">
-                            Connecte-toi pour commander
-                        </a>
+    <section class="section-heading" id="catalogue">
+        <div>
+            <p class="eyebrow mb-2">Catalogue</p>
+            <h2>Livres a decouvrir</h2>
+        </div>
+        <p class="section-copy">
+            Chaque titre a ete selectionne pour son importance dans l'histoire de l'hermetisme ou pour sa qualite d'introduction.
+        </p>
+    </section>
+
+    <ul class="book-grid">
+        {% for product in products %}
+            <li class="book-card">
+                <a class="book-cover" href="{% url 'product_detail' product.id %}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="Couverture de {{ product.name }}">
                     {% endif %}
+                </a>
+                <div class="book-copy">
+                    {% if product.category %}
+                        <a class="book-category" href="{% url 'category_detail' product.category.id %}">{{ product.category.name }}</a>
+                    {% endif %}
+                    <h3>
+                        <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                    </h3>
+                    {% if product.author %}
+                        <p class="book-author">{{ product.author }}</p>
+                    {% endif %}
+                    <p class="book-description">{{ product.description|truncatechars:170 }}</p>
+                    <div class="book-meta">
+                        <span>{{ product.price }} MAD</span>
+                        <span>{% if product.stock > 0 %}{{ product.stock }} en stock{% else %}Rupture{% endif %}</span>
+                    </div>
+                    <div class="product-actions">
+                        <a href="{% url 'product_detail' product.id %}" class="btn btn-primary btn-sm">
+                            Voir la fiche
+                        </a>
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'add_to_cart' product.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    Ajouter au panier
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}?next={% url 'product_detail' product.id %}" class="btn btn-outline-light btn-sm">
+                                Se connecter
+                            </a>
+                        {% endif %}
+                    </div>
                 </div>
             </li>
         {% empty %}
-            <li class="product-card">Aucun produit disponible.</li>
+            <li class="empty-state">Aucun livre n'est encore disponible dans le catalogue.</li>
         {% endfor %}
     </ul>
+
+    {% if products.has_other_pages %}
+        <nav aria-label="Pagination des produits">
+            <ul class="pagination justify-content-center">
+                {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}">Precedent</a>
+                    </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        Page {{ products.number }} sur {{ products.paginator.num_pages }}
+                    </span>
+                </li>
+                {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}">Suivant</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
 {% endblock %}
