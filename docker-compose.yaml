@@ -58,7 +58,7 @@ services:
       - static_volume:/code/staticfiles:ro
       - media_volume:/code/media:ro
     ports:
-      - "80:80"
+      - "8032:80"
     depends_on:
       - web
     restart: unless-stopped
