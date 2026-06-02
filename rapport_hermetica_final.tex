@@ -1,0 +1,1271 @@
+% ============================================================================
+%  Hermetica Store — Rapport de projet Django
+%  Auteurs : TAHIRI Idriss & AHRIM Hamza
+%  Encadrant : Pr. Bousselham
+%
+%  COMPILATION : ce document utilise fontspec → compiler avec XeLaTeX ou LuaLaTeX
+%  (sur Overleaf : Menu → Compiler → XeLaTeX).
+% ============================================================================
+\documentclass[12pt,a4paper]{report}
+
+% ── Langue ──────────────────────────────────────────────────────────────────
+\usepackage[french]{babel}
+
+% ── Mise en page ────────────────────────────────────────────────────────────
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+\setlength{\headheight}{15pt}
+\usepackage{setspace}
+\onehalfspacing
+\emergencystretch=3em  % absorbe les legers debordements de justification
+
+% ── Polices & couleurs ──────────────────────────────────────────────────────
+% fontspec utilise par defaut Latin Modern (toujours disponible). Pour le rendu
+% DejaVu, decommentez les 3 lignes ci-dessous (polices presentes sur Overleaf).
+\usepackage{fontspec}
+% \setmainfont{DejaVu Serif}
+% \setsansfont{DejaVu Sans}
+% \setmonofont{DejaVu Sans Mono}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{hermetica}{HTML}{2C3E50}
+\definecolor{accent}{HTML}{8E44AD}
+\definecolor{lightgray}{HTML}{F4F4F4}
+\definecolor{codegray}{HTML}{2D2D2D}
+
+% ── Graphiques ──────────────────────────────────────────────────────────────
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc, shadows, backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ── En-têtes et pieds de page ───────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{hermetica}{\textit{Hermetica Store}}}
+\fancyhead[R]{\small\textcolor{hermetica}{\textit{Rapport de projet Django}}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Titres ──────────────────────────────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries\color{hermetica}}
+  {\thechapter.}{1em}{}
+  [\vspace{-0.5em}\rule{\textwidth}{2pt}]
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{accent}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{hermetica}}
+  {\thesubsection}{1em}{}
+
+% ── Code source ─────────────────────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  backgroundcolor=\color{lightgray},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{hermetica},
+  showstringspaces=false,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em,
+  framexleftmargin=1.5em,
+  literate=%
+    {é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1
+    {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1 {ù}{{\`u}}1
+    {â}{{\^a}}1 {É}{{\'E}}1 {È}{{\`E}}1
+}
+\lstdefinelanguage{yaml}{
+  keywords={true,false,null,yes,no,services,image,build,command,volumes,ports,environment,depends_on,healthcheck,restart},
+  keywordstyle=\color{accent}\bfseries,
+  sensitive=false,
+  comment=[l]{\#},
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal},
+  morestring=[b]',
+  morestring=[b]"
+}
+
+% ── Tableaux & boîtes ───────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{infobox}[1][]{
+  colback=lightgray, colframe=accent, fonttitle=\bfseries,
+  title=#1, rounded corners, shadow={2mm}{-1mm}{0mm}{black!30}
+}
+
+% ── Divers ──────────────────────────────────────────────────────────────────
+\usepackage{graphicx}
+\graphicspath{{des screens/}}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=hermetica, urlcolor=accent}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+
+% ============================================================================
+%  PAGE DE GARDE
+% ============================================================================
+\begin{document}
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[hermetica] (current page.north west) rectangle
+      ([yshift=-4cm] current page.north east);
+    \fill[accent!80!black] (current page.south west) rectangle
+      ([yshift=2cm] current page.south east);
+    \node[opacity=0.08] at ([xshift=8cm, yshift=-2cm] current page.north west) {
+      \begin{tikzpicture}
+        \draw[white, line width=6pt] (0,0) circle (3cm);
+        \draw[white, line width=4pt] (0,0) -- (0,3);
+        \draw[white, line width=4pt] (-2.6,-1.5) -- (2.6,-1.5);
+        \draw[white, line width=4pt] (-1.5,2.6) -- (1.5,-2.6);
+        \draw[white, line width=4pt] (1.5,2.6) -- (-1.5,-2.6);
+      \end{tikzpicture}
+    };
+  \end{tikzpicture}
+
+  \vspace*{2cm}
+  \begin{center}
+    {\color{white}\Large\textbf{Université --- Cours de Développement Django}}\\[0.4cm]
+    {\color{white}\large Rapport de Projet Applicatif}\\[2.5cm]
+
+    {\color{hermetica}\fontsize{36}{44}\selectfont\bfseries Hermetica Store}\\[0.5cm]
+    {\color{accent}\Large\itshape Catalogue e-commerce ésotérique sous Django,\\[0.2cm]
+     enrichi d'un Oracle Sémantique (IA)}\\[1cm]
+
+    \begin{tikzpicture}
+      \draw[accent, line width=2pt] (0,0) -- (12,0);
+    \end{tikzpicture}
+
+    \vspace{1cm}
+    {\large
+    \begin{tabular}{rl}
+      \textbf{Auteurs :}    & TAHIRI Idriss \\[0.15cm]
+                            & AHRIM Hamza \\[0.3cm]
+      \textbf{Encadrant :}  & Pr. Bousselham \\[0.3cm]
+      \textbf{Dépôt :}      & \texttt{github.com/hamzaahrim0/Catalogue-Hermetica-} \\[0.3cm]
+      \textbf{Stack :}      & Django 4.2 LTS · PostgreSQL 16 / pgvector \\[0.1cm]
+                            & Docker · Nginx · Gunicorn \\[0.3cm]
+      \textbf{IA :}         & sentence-transformers · recherche sémantique \\[0.3cm]
+      \textbf{Date :}       & Juin 2026 \\
+    \end{tabular}
+    }
+
+    \vfill
+    {\color{white}\small Version 2.1.0}
+  \end{center}
+\end{titlepage}
+
+% ============================================================================
+%  TABLE DES MATIÈRES
+% ============================================================================
+\tableofcontents
+\newpage
+
+% ============================================================================
+\chapter{Introduction générale}
+% ============================================================================
+
+Le développement web a considérablement évolué ces dernières années, avec l'émergence de frameworks puissants permettant de créer des applications robustes et maintenables en un temps réduit. Dans ce contexte, Django s'est imposé comme l'un des frameworks Python les plus populaires pour la construction d'applications web complètes, grâce à sa philosophie \guillemotleft{}~batteries included~\guillemotright{} et son ORM intégré.
+
+Le présent rapport documente la réalisation d'\textbf{Hermetica Store}, un projet e-commerce développé dans le cadre du cours de développement Django encadré par le \textbf{Pr.~Bousselham}. Ce projet vise à concevoir et implémenter une boutique en ligne spécialisée dans la vente de livres hermétiques, alchimiques et ésotériques --- un domaine de niche qui mérite une présentation soignée et une navigation intuitive.
+
+Au-delà des fonctionnalités classiques d'une boutique (catalogue, panier, authentification, administration), le projet se distingue par une fonctionnalité d'intelligence artificielle pleinement intégrée : l'\textbf{Oracle Sémantique}, un moteur de recherche par le \emph{sens} qui comprend l'intention de l'utilisateur plutôt que de se limiter à une correspondance lexicale exacte.
+
+Ce document retrace l'ensemble du cycle de développement : de l'analyse des besoins jusqu'au déploiement en production, en passant par la conception architecturale, l'implémentation des fonctionnalités, et les choix technologiques qui ont guidé chaque étape du projet. Il est structuré de manière à suivre la progression naturelle d'un projet logiciel : contexte et problématique d'abord, puis conception (diagrammes UML), implémentation (fonctionnalités, IA, sécurité), et enfin mise en production (déploiement, CI/CD).
+
+% ============================================================================
+\chapter{Contexte du projet}
+% ============================================================================
+
+\section{Cadre pédagogique}
+
+Ce projet s'inscrit dans le cadre d'un cours universitaire de développement web avancé axé sur le framework Django, encadré par le Pr.~Bousselham. L'objectif pédagogique est de mettre en pratique les compétences acquises sur les thématiques suivantes :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Conception d'applications web MVC/MVT avec Django ;
+  \item Modélisation de base de données relationnelle (ORM Django) ;
+  \item Authentification et gestion des utilisateurs ;
+  \item Intégration d'une fonctionnalité d'intelligence artificielle (recherche sémantique) ;
+  \item Déploiement d'une application web en production via Docker ;
+  \item Mise en place d'un pipeline CI/CD ;
+  \item Bonnes pratiques de sécurité web.
+\end{itemize}
+
+\section{Domaine métier}
+
+L'hermétisme désigne un ensemble de courants philosophiques, religieux et ésotériques issus de la tradition hermétique, remontant à l'Antiquité tardive. La littérature hermétique (alchimie, kabbale, astrologie, philosophie néoplatonicienne) connaît un regain d'intérêt marqué depuis les années 2000, porté par des communautés de lecteurs spécialisés.
+
+La distribution de ces ouvrages souffre d'un manque de plateformes dédiées : les librairies généralistes les marginalisent, et les boutiques existantes proposent des interfaces souvent rudimentaires --- et surtout, une recherche purement lexicale, incapable de comprendre une \emph{intention} formulée en langage naturel. \textbf{Hermetica Store} comble ce besoin en proposant une vitrine numérique à la hauteur de la richesse de ce patrimoine intellectuel, doublée d'un moteur de recherche sémantique adapté à un vocabulaire symbolique et allusif.
+
+\section{Présentation générale du projet}
+
+Hermetica Store est une application web e-commerce complète comprenant :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Un catalogue de livres organisé par catégories (alchimie, kabbale, astrologie, etc.) ;
+  \item Des fiches produit détaillées avec couvertures, descriptions et prix ;
+  \item Un \textbf{Oracle Sémantique} : recherche par le sens via des \emph{embeddings} de langage ;
+  \item Un système de panier d'achat persistant en session ;
+  \item Un espace utilisateur sécurisé (inscription, connexion, profil) ;
+  \item Une interface d'administration Django complète ;
+  \item Un système de produits associés (recommandation par catégorie) ;
+  \item Une infrastructure de déploiement Docker prête pour la production (Nginx + Gunicorn + PostgreSQL/pgvector).
+\end{itemize}
+
+% ============================================================================
+\chapter{Problématique}
+% ============================================================================
+
+La réalisation d'une boutique en ligne, aussi spécialisée soit-elle, soulève plusieurs défis techniques et fonctionnels interdépendants.
+
+\section{Problèmes identifiés}
+
+\subsection{Côté utilisateur}
+
+Les amateurs de littérature hermétique font face à un parcours d'achat fragmenté : ils doivent consulter plusieurs sites spécialisés, souvent mal conçus, pour trouver les ouvrages qu'ils cherchent. De plus, ces lecteurs raisonnent par \emph{thèmes} et \emph{intentions} (« la transmutation de l'âme », « les lois cachées de l'univers ») bien plus que par titres exacts : une recherche par mots-clés classique échoue dès que le vocabulaire de la requête ne correspond pas littéralement à celui des descriptions.
+
+\subsection{Côté technique}
+
+Du point de vue du développeur, la problématique se décompose en plusieurs axes :
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Modélisation des données} : comment structurer produits, catégories et utilisateurs de manière normalisée et évolutive ?
+  \item \textbf{Recherche intelligente} : comment dépasser la recherche lexicale pour capturer le \emph{sens} d'une requête, tout en restant performant ?
+  \item \textbf{Portabilité de l'IA} : comment faire fonctionner la recherche sémantique aussi bien en production (PostgreSQL) qu'en développement local (SQLite, sans Docker) ?
+  \item \textbf{Gestion des médias} : comment stocker et servir les images de couverture de manière performante ?
+  \item \textbf{Déploiement} : comment passer d'un environnement de développement local à une infrastructure de production robuste ?
+\end{enumerate}
+
+\section{Enjeux}
+
+\begin{tcolorbox}[colback=lightgray, colframe=accent, title=Enjeux principaux, fonttitle=\bfseries]
+  \begin{itemize}
+    \item Créer une expérience utilisateur cohérente et esthétique ;
+    \item Proposer une recherche qui comprend l'intention, pas seulement les mots ;
+    \item Garantir la sécurité des données personnelles ;
+    \item Assurer des performances acceptables même sous charge ;
+    \item Faciliter l'administration du catalogue par un non-développeur.
+  \end{itemize}
+\end{tcolorbox}
+
+% ============================================================================
+\chapter{Objectifs}
+% ============================================================================
+
+\section{Objectifs fonctionnels}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|c|X|c|}
+\hline
+\rowcolor{hermetica!20} \textbf{ID} & \textbf{Objectif} & \textbf{Priorité} \\
+\hline
+OF-01 & Afficher un catalogue de livres filtrable par catégorie & Haute \\
+\hline
+OF-02 & Permettre la consultation de fiches produit détaillées & Haute \\
+\hline
+OF-03 & Gérer un panier d'achat (ajout, modification, suppression) & Haute \\
+\hline
+OF-04 & Implémenter un système d'authentification complet & Haute \\
+\hline
+OF-05 & \textbf{Offrir une recherche sémantique (Oracle) par le sens} & Haute \\
+\hline
+OF-06 & Fournir une interface d'administration complète & Haute \\
+\hline
+OF-07 & Afficher des produits associés sur chaque fiche produit & Basse \\
+\hline
+OF-08 & Paginer les résultats du catalogue & Moyenne \\
+\hline
+\end{tabularx}
+\caption{Objectifs fonctionnels du projet}
+\end{table}
+
+\section{Objectifs non fonctionnels}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Performance} : temps de réponse inférieur à 500\,ms pour les pages catalogue ;
+  \item \textbf{Portabilité de l'IA} : l'Oracle doit fonctionner en production (pgvector) \emph{et} en local sur SQLite sans Docker ;
+  \item \textbf{Sécurité} : protection CSRF, gestion sécurisée des sessions, variables d'environnement pour les secrets ;
+  \item \textbf{Maintenabilité} : architecture Django en applications modulaires (\texttt{products}, \texttt{accounts}) ;
+  \item \textbf{Déployabilité} : image Docker prête pour la production avec un seul script de déploiement ;
+  \item \textbf{Évolutivité} : architecture permettant l'ajout futur d'une passerelle de paiement.
+\end{itemize}
+
+% ============================================================================
+\chapter{Analyse des besoins}
+% ============================================================================
+
+\section{Besoins fonctionnels}
+
+\subsection{Module Catalogue (products)}
+\begin{itemize}[leftmargin=1.5em]
+  \item Lister tous les produits actifs avec pagination ;
+  \item Filtrer les produits par catégorie ;
+  \item Afficher la fiche détaillée d'un produit (titre, auteur, description, prix, image, stock) ;
+  \item Afficher des produits associés (même catégorie) en bas de chaque fiche ;
+  \item \textbf{Rechercher des ouvrages par le sens} via l'Oracle Sémantique.
+\end{itemize}
+
+\subsection{Module Panier}
+\begin{itemize}[leftmargin=1.5em]
+  \item Ajouter un produit au panier depuis la fiche produit ;
+  \item Modifier la quantité d'un article du panier (bornée par le stock) ;
+  \item Supprimer un article du panier ou le vider entièrement ;
+  \item Calculer automatiquement le sous-total et le total de la commande ;
+  \item Persister le panier en session pour l'utilisateur connecté.
+\end{itemize}
+
+\subsection{Module Authentification (accounts)}
+\begin{itemize}[leftmargin=1.5em]
+  \item Inscription avec nom d'utilisateur, email et mot de passe ;
+  \item Connexion / déconnexion sécurisée ;
+  \item Accès à un espace personnel (profil) ;
+  \item Protection des routes sensibles (profil, panier) par \texttt{@login\_required}.
+\end{itemize}
+
+\subsection{Module Administration}
+\begin{itemize}[leftmargin=1.5em]
+  \item Interface admin Django pour gérer produits et catégories ;
+  \item Gestion des utilisateurs ;
+  \item Commande de peuplement automatique (\texttt{seed\_store}) ;
+  \item Commande de calcul des vecteurs sémantiques (\texttt{backfill\_embeddings}).
+\end{itemize}
+
+\section{Besoins non fonctionnels}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\rowcolor{hermetica!20} \textbf{Catégorie} & \textbf{Exigence} \\
+\hline
+Disponibilité & Redémarrage automatique des conteneurs en cas de crash (\texttt{restart: unless-stopped}) \\
+\hline
+Performance & Gunicorn avec 3 workers ; modèle NLP chargé une seule fois par processus (cache) \\
+\hline
+Portabilité IA & Recherche sémantique fonctionnelle sur PostgreSQL (pgvector) et SQLite (fallback Python) \\
+\hline
+Sécurité & \texttt{DEBUG=False} en production, \texttt{SECRET\_KEY} externalisée, CSRF activé \\
+\hline
+Stockage & Images médias et données PostgreSQL persistées dans des volumes Docker nommés \\
+\hline
+\end{tabularx}
+\caption{Besoins non fonctionnels}
+\end{table}
+
+% ============================================================================
+\chapter{Identification des acteurs}
+% ============================================================================
+
+\section{Acteurs du système}
+
+On distingue trois acteurs principaux interagissant avec Hermetica Store :
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\rowcolor{hermetica!20} \textbf{Acteur} & \textbf{Description} & \textbf{Interactions principales} \\
+\hline
+\textbf{Visiteur} & Utilisateur non authentifié & Consulter le catalogue, voir les fiches, interroger l'Oracle, s'inscrire, se connecter \\
+\hline
+\textbf{Client} & Utilisateur authentifié & Toutes les actions du visiteur + gérer son panier, consulter son profil \\
+\hline
+\textbf{Administrateur} & Utilisateur \texttt{superuser} Django & Gérer produits, catégories et utilisateurs via l'interface admin \\
+\hline
+\end{tabularx}
+\caption{Acteurs du système}
+\end{table}
+
+% ============================================================================
+\chapter{Diagramme de cas d'utilisation}
+% ============================================================================
+
+\section{Vue d'ensemble}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={draw=hermetica, thick, fill=hermetica!10, rounded corners=3pt,
+                minimum width=2.6cm, minimum height=0.8cm, font=\small\bfseries, align=center},
+  usecase/.style={ellipse, draw=accent, thick, fill=accent!8,
+                  minimum width=3.7cm, minimum height=0.95cm, font=\small, align=center},
+  arr/.style={-, thick, draw=hermetica!70},
+  inh/.style={-{Stealth[length=3mm]}, thick, dashed, draw=gray}
+]
+
+% Cadre du système
+\node[draw=hermetica, very thick, rounded corners=8pt, fill=hermetica!2,
+      minimum width=12cm, minimum height=15cm] (sys) at (6,0) {};
+\node[font=\Large\bfseries, color=hermetica, anchor=north] at (6,7.2) {Hermetica Store};
+
+% ── Acteurs ────────────────────────────────────────────────────────────────
+\node[actor] (visiteur) at (-2.2, 4)   {Visiteur};
+\node[actor] (client)   at (-2.2,-2.5) {Client};
+\node[actor] (admin)    at (14.2, 0)   {Administrateur};
+
+\draw[inh] (client) -- node[midway, left, font=\scriptsize, align=center] {{\guillemotleft}étend{\guillemotright}} (visiteur);
+
+% ── Cas d'utilisation Visiteur (colonne gauche) ────────────────────────────
+\node[usecase] (cat)    at (3.3, 6)   {Consulter le catalogue};
+\node[usecase] (fiche)  at (3.3, 4.3) {Voir une fiche produit};
+\node[usecase] (oracle) at (3.3, 2.6) {Recherche sémantique\\(Oracle)};
+\node[usecase] (signup) at (3.3, 0.9) {S'inscrire};
+\node[usecase] (login)  at (3.3,-0.8) {Se connecter};
+
+% ── Cas d'utilisation Client (colonne centrale basse) ──────────────────────
+\node[usecase] (addcart) at (8.3,-2.4) {Ajouter au panier};
+\node[usecase] (cart)    at (8.3,-4.1) {Gérer le panier};
+\node[usecase] (profil)  at (3.3,-2.5) {Voir son profil};
+\node[usecase] (logout)  at (3.3,-4.1) {Se déconnecter};
+
+% ── Cas d'utilisation Admin (colonne droite) ───────────────────────────────
+\node[usecase] (gprod) at (9.0, 5.0) {Gérer les produits};
+\node[usecase] (gcat)  at (9.0, 3.3) {Gérer les catégories};
+\node[usecase] (guser) at (9.0, 1.6) {Gérer les utilisateurs};
+
+% Associations Visiteur
+\draw[arr] (visiteur) -- (cat);
+\draw[arr] (visiteur) -- (fiche);
+\draw[arr] (visiteur) -- (oracle);
+\draw[arr] (visiteur) -- (signup);
+\draw[arr] (visiteur) -- (login);
+
+% Associations Client
+\draw[arr] (client) -- (addcart);
+\draw[arr] (client) -- (cart);
+\draw[arr] (client) -- (profil);
+\draw[arr] (client) -- (logout);
+
+% Associations Admin
+\draw[arr] (admin) -- (gprod);
+\draw[arr] (admin) -- (gcat);
+\draw[arr] (admin) -- (guser);
+
+\end{tikzpicture}%
+}
+\caption{Diagramme de cas d'utilisation --- Hermetica Store}
+\end{figure}
+
+\section{Description textuelle des cas d'utilisation principaux}
+
+\subsection{CU-01 : Consulter le catalogue}
+\textbf{Acteur :} Visiteur. \textbf{Précondition :} Aucune. \textbf{Scénario nominal :} L'utilisateur accède à la page catalogue, choisit une catégorie, navigue grâce à la pagination et consulte les vignettes produit.
+
+\subsection{CU-02 : Interroger l'Oracle Sémantique}
+\textbf{Acteur :} Visiteur. \textbf{Précondition :} Aucune. \textbf{Scénario nominal :} L'utilisateur saisit une intention en langage naturel ; le système vectorise la requête, la compare aux vecteurs des ouvrages et renvoie les plus proches par similarité cosinus.
+
+\subsection{CU-03 : Gérer le panier}
+\textbf{Acteur :} Client. \textbf{Précondition :} Être connecté. \textbf{Scénario nominal :} L'utilisateur ajoute un produit depuis une fiche, modifie les quantités et consulte le récapitulatif.
+
+\subsection{CU-04 : Gérer les produits (Admin)}
+\textbf{Acteur :} Administrateur. \textbf{Précondition :} Être connecté à \texttt{/admin}. \textbf{Scénario nominal :} L'administrateur crée, édite ou supprime un livre ; le vecteur sémantique est recalculé automatiquement à l'enregistrement.
+
+% ============================================================================
+\chapter{Diagramme de classes}
+% ============================================================================
+
+\section{Modèles de données}
+
+Le modèle de données réel repose sur deux entités métier --- \texttt{Category} et \texttt{Product} --- complétées par le modèle \texttt{User} fourni par Django. Le panier n'est pas un modèle persistant : il est stocké dans la \emph{session} sous la forme d'un dictionnaire \texttt{\{id\_produit: quantité\}}, ce qui simplifie l'architecture pour un panier volatil.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+  class/.style={draw=hermetica, very thick, fill=white, rounded corners=3pt, font=\small},
+  rel/.style={-{Stealth[length=3mm]}, thick, draw=accent},
+  note/.style={draw=accent, thick, dashed, fill=accent!5, rounded corners=4pt,
+               font=\small, align=left, inner sep=8pt}
+]
+
+% ── User ───────────────────────────────────────────────────────────────────
+\node[class] (user) at (0,0) {
+  \begin{tabular}{l}
+    \multicolumn{1}{c}{\textbf{\textcolor{hermetica}{User}}} \\
+    \multicolumn{1}{c}{\scriptsize\itshape (django.contrib.auth)} \\
+    \hline
+    + id : AutoField (PK) \\
+    + username : CharField \\
+    + email : EmailField \\
+    + password : CharField (haché) \\
+    + is\_staff : BooleanField \\
+    \hline
+    + authenticate() \\
+    + login() / logout() \\
+  \end{tabular}
+};
+
+% ── Category ───────────────────────────────────────────────────────────────
+\node[class] (category) at (9,5.0) {
+  \begin{tabular}{l}
+    \multicolumn{1}{c}{\textbf{\textcolor{hermetica}{Category}}} \\
+    \hline
+    + id : AutoField (PK) \\
+    + name : CharField (unique) \\
+    + description : TextField \\
+    + created\_at : DateTimeField \\
+    + updated\_at : DateTimeField \\
+    \hline
+    + \_\_str\_\_() \\
+  \end{tabular}
+};
+
+% ── Product ────────────────────────────────────────────────────────────────
+\node[class] (product) at (9,-3.6) {
+  \begin{tabular}{l}
+    \multicolumn{1}{c}{\textbf{\textcolor{hermetica}{Product}}} \\
+    \hline
+    + id : AutoField (PK) \\
+    + name : CharField \\
+    + author : CharField \\
+    + description : TextField \\
+    + price : DecimalField \\
+    + stock : PositiveIntegerField \\
+    + image : ImageField \\
+    + is\_active : BooleanField \\
+    + category : FK $\rightarrow$ Category \\
+    \textcolor{accent}{+ description\_embedding : VectorField(384)} \\
+    + created\_at / updated\_at : DateTimeField \\
+    \hline
+    + is\_available() \\
+    + embedding\_source\_text() \\
+    \textcolor{accent}{+ save() : régénère l'embedding} \\
+  \end{tabular}
+};
+
+% ── Panier (session) ───────────────────────────────────────────────────────
+\node[note] (cart) at (0,-5.4) {
+  \textbf{Panier (session)} \\[2pt]
+  \texttt{request.session['cart']} \\
+  = \{ id\_produit : quantité \} \\[2pt]
+  \scriptsize Structure volatile, non persistée en base.
+};
+
+% Relations
+\draw[rel] (product.north) -- node[near start, right, font=\small] {*}
+                            node[near end, right, font=\small] {1}
+                            node[midway, right=2pt, font=\scriptsize, color=gray] {many-to-one}
+           (category.south);
+
+\draw[-{Stealth[length=3mm]}, thick, dashed, draw=gray]
+  (cart.east) -- node[midway, above, font=\scriptsize] {référence} (product.west);
+\draw[-{Stealth[length=3mm]}, thick, dashed, draw=gray]
+  (cart.north) -- node[midway, left, font=\scriptsize] {appartient à} (user.south);
+
+\end{tikzpicture}%
+}
+\caption{Diagramme de classes --- modèles Django réels}
+\end{figure}
+
+\section{Description des modèles}
+
+\subsection{Category}
+Représente une thématique (alchimie, kabbale, astrologie\dots). Le champ \texttt{name} est unique. Les catégories sont listées dans la navigation et servent à filtrer le catalogue ainsi qu'à proposer des produits associés.
+
+\subsection{Product}
+Entité centrale du catalogue. Elle référence une \texttt{Category} par clé étrangère. Le champ \texttt{image} utilise Pillow pour le traitement des fichiers uploadés. Le vecteur sémantique de l'ouvrage est stocké dans le champ \textbf{\texttt{description\_\allowbreak embedding}} (de type \texttt{VectorField}, dimension~384) ; il est régénéré automatiquement à chaque appel de \texttt{save()}.
+
+\subsection{Panier (session)}
+Contrairement à une modélisation persistante, le panier est conservé dans la session HTTP (\texttt{request.session['cart']}) sous forme d'un dictionnaire associant l'identifiant d'un produit à une quantité. Ce choix évite une table dédiée pour un état par nature temporaire et simplifie la logique métier des vues du panier.
+
+% ============================================================================
+\chapter{Architecture technique}
+% ============================================================================
+
+\section{Architecture globale}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=6pt, minimum width=3.5cm, minimum height=1.3cm,
+              font=\small\bfseries, align=center},
+  arr/.style={-{Stealth[length=3mm]}, thick},
+  label/.style={font=\footnotesize\itshape, color=gray}
+]
+\node[box, fill=accent!15, draw=accent] (browser) at (0,0) {Navigateur\\Web};
+\node[box, fill=hermetica!15, draw=hermetica] (nginx) at (4.2,0) {Nginx\\(Reverse Proxy\\8032 $\rightarrow$ 80)};
+\node[box, fill=green!10, draw=green!60!black] (django) at (8.6,0) {Django\\(Gunicorn\\3 workers)};
+\node[box, fill=blue!10, draw=blue!60!black] (postgres) at (8.6,-3.2) {PostgreSQL 16\\+ pgvector};
+\node[box, fill=orange!10, draw=orange!70!black] (static) at (4.2,-3.2) {Volumes Docker\\(static / media)};
+
+\draw[arr] (browser) -- node[above, label] {HTTP} (nginx);
+\draw[arr] (nginx) -- node[above, label] {proxy\_pass :8000} (django);
+\draw[arr, {Stealth[length=3mm]}-{Stealth[length=3mm]}] (django) -- node[right, label] {psycopg2 / pgvector} (postgres);
+\draw[arr] (nginx.south) -- node[left, label] {fichiers statiques} (static.north);
+\draw[arr] (django.south west) -- node[above, label, sloped] {READ/WRITE} (static.east);
+
+\begin{scope}[on background layer]
+\node[draw=gray, dashed, rounded corners=8pt,
+      fit=(nginx)(django)(postgres)(static),
+      inner sep=14pt, label={[label]above:\textbf{\normalsize Docker Compose Network}}] {};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{Architecture technique de déploiement}
+\end{figure}
+
+\section{Architecture applicative Django (MVT)}
+
+Django suit le patron architectural \textbf{MVT} (Model-View-Template), variante du MVC :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Model} : classes Python mappées sur des tables PostgreSQL via l'ORM ;
+  \item \textbf{View} : fonctions qui traitent les requêtes HTTP et retournent des réponses ;
+  \item \textbf{Template} : fichiers HTML rendus côté serveur (moteur de templates Django).
+\end{itemize}
+
+\section{Structure du projet}
+
+\begin{lstlisting}[language=bash, caption=Arborescence du dépôt]
+Catalogue-Hermetica-/
+|-- ecommerce_projet/          # Configuration centrale Django
+|   |-- settings.py            # Parametres (DB, static, securite)
+|   |-- urls.py                # Routage principal
+|   `-- wsgi.py                # Point d'entree WSGI / Gunicorn
+|-- products/                  # App catalogue
+|   |-- models.py              # Category & Product (+ VectorField)
+|   |-- views.py               # Catalogue, fiche, panier, oracle_search
+|   |-- urls.py                # Routes /products/
+|   |-- embeddings.py          # Modele NLP : embed_text, cosine_similarity
+|   |-- admin.py               # Admin personnalise
+|   |-- management/commands/
+|   |   |-- seed_store.py          # Peuplement de demonstration
+|   |   `-- backfill_embeddings.py # Calcul des vecteurs semantiques
+|   `-- templates/products/    # Templates HTML (dont oracle_search.html)
+|-- accounts/                  # App authentification
+|   |-- views.py               # Signup, profil
+|   `-- forms.py               # Formulaire d'inscription
+|-- Dockerfile                 # Image Docker (pre-bake du modele NLP)
+|-- docker-compose.yaml        # Services web + db (pgvector) + nginx
+|-- nginx.conf                 # Configuration reverse proxy
+|-- .env.example               # Variables d'environnement
+`-- requirements.txt           # Dependances Python
+\end{lstlisting}
+
+% ============================================================================
+\chapter{Choix technologiques}
+% ============================================================================
+
+\section{Justification des choix}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\rowcolor{hermetica!20} \textbf{Composant} & \textbf{Choix} & \textbf{Justification} \\
+\hline
+Framework web & Django 4.2 LTS & ORM puissant, admin intégré, sécurité par défaut, support long terme \\
+\hline
+Base de données & PostgreSQL 16 + pgvector & ACID, et surtout extension \texttt{pgvector} pour la recherche vectorielle indexée \\
+\hline
+Moteur IA & sentence-transformers & Embeddings multilingues de qualité, modèle léger (MiniLM) exécutable sur CPU \\
+\hline
+Calcul tensoriel & PyTorch (CPU) & Back-end d'inférence du modèle NLP ; version CPU pour alléger l'image \\
+\hline
+Serveur WSGI & Gunicorn 21.2 & Serveur de production Python performant, multi-workers \\
+\hline
+Reverse proxy & Nginx Alpine & Léger, performant pour les fichiers statiques \\
+\hline
+Conteneurisation & Docker + Compose & Reproductibilité, isolation, déploiement simplifié \\
+\hline
+Traitement images & Pillow 10.0 & Bibliothèque recommandée par Django pour \texttt{ImageField} \\
+\hline
+Fichiers statiques & WhiteNoise 6.5 & Sert les statiques directement depuis Django \\
+\hline
+Driver PostgreSQL & psycopg2-binary 2.9 & Driver officiel Python/PostgreSQL \\
+\hline
+Langage & Python 3.12 & Performances améliorées, compatibilité de l'écosystème \\
+\hline
+\end{tabularx}
+\caption{Choix technologiques justifiés}
+\end{table}
+
+\section{Fichier requirements.txt}
+
+\begin{lstlisting}[language=bash, caption=Dépendances Python du projet]
+Django>=4.2,<5
+Pillow==10.0.0
+gunicorn==21.2.0
+whitenoise==6.5.0
+psycopg2-binary==2.9.10
+# Recherche semantique (Oracle Semantique)
+pgvector==0.3.6
+sentence-transformers==3.3.1
+\end{lstlisting}
+
+PyTorch (version CPU) est installé séparément dans le \texttt{Dockerfile} depuis l'index officiel afin d'obtenir une image plus légère. L'ajout des bibliothèques d'IA reste maîtrisé : le c\oe ur applicatif conserve une empreinte minimale, et la couche NLP est isolée dans un unique module (\texttt{products/embeddings.py}).
+
+% ============================================================================
+\chapter{Description des fonctionnalités}
+% ============================================================================
+
+\section{Page d'accueil}
+La page d'accueil redirige vers le catalogue et présente une vitrine visuelle : produits et catégories mis en avant, dans une mise en page immersive adaptée à l'univers hermétique.
+
+\section{Catalogue de produits}
+La page catalogue (\texttt{/products/}) liste les livres actifs sous forme de grille de cartes (couverture, titre, auteur, prix). La pagination divise les résultats par tranches de 12 produits. Le filtrage par catégorie est accessible via la navigation.
+
+\section{Fiche produit}
+La fiche produit (\texttt{/products/<id>/}) détaille un livre : image, description complète, prix, disponibilité (stock) et bouton d'ajout au panier. Une section \guillemotleft{}~Vous aimerez aussi~\guillemotright{} propose des produits de la même catégorie.
+
+\section{Oracle Sémantique}
+L'Oracle (\texttt{/products/oracle/}) permet de rechercher un ouvrage en formulant une \emph{intention} plutôt qu'un titre. Cette fonctionnalité d'IA est détaillée au chapitre suivant.
+
+\section{Panier d'achat}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Ajout} : bouton sur la fiche produit, avec contrôle du stock ;
+  \item \textbf{Modification} : champ quantité mis à jour via formulaire POST (borné par le stock) ;
+  \item \textbf{Suppression} : retrait d'un article ou vidage complet ;
+  \item \textbf{Récapitulatif} : sous-total par ligne et total général.
+\end{itemize}
+
+\section{Authentification}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Inscription} (\texttt{/accounts/signup/}) : formulaire personnalisé, hachage automatique du mot de passe ;
+  \item \textbf{Connexion / déconnexion} (\texttt{/accounts/login/}, \texttt{/accounts/logout/}) : via les vues d'authentification Django ;
+  \item \textbf{Profil} (\texttt{/accounts/profile/}) : page protégée par \texttt{@login\_required}.
+\end{itemize}
+
+\section{Interface d'administration}
+L'admin Django (\texttt{/admin}) permet de créer, éditer et supprimer catégories et produits, d'uploader les couvertures, d'activer/désactiver un produit et de filtrer le catalogue. À chaque enregistrement, le vecteur sémantique du produit est recalculé.
+
+\section{Commandes de gestion}
+Deux commandes personnalisées facilitent l'exploitation :
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{manage.py seed\_store} : peuple la base avec un jeu de données de démonstration ;
+  \item \texttt{manage.py backfill\_embeddings} : (re)calcule les vecteurs sémantiques des ouvrages existants.
+\end{itemize}
+
+% ============================================================================
+\chapter{Description de la fonctionnalité IA : l'Oracle Sémantique}
+% ============================================================================
+
+\section{Principe}
+
+L'\textbf{Oracle Sémantique} est un moteur de recherche par le \emph{sens}. Là où une recherche classique exige une correspondance de mots-clés, l'Oracle comprend l'\emph{intention} : la requête \guillemotleft{}~la transmutation de l'âme et le feu secret~\guillemotright{} retrouve les traités d'alchimie pertinents même si aucun de ces mots n'apparaît littéralement dans leurs descriptions.
+
+Le mécanisme repose sur les \textbf{embeddings} : un modèle de langage transforme chaque texte en un vecteur dense de dimension 384, dans un espace où la proximité géométrique reflète la proximité de \emph{sens}. La requête de l'utilisateur est projetée dans ce même espace, puis comparée aux vecteurs des ouvrages par \textbf{similarité cosinus}.
+
+\section{Pipeline de traitement}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  pstep/.style={draw=hermetica, thick, rounded corners=5pt, fill=hermetica!8,
+               minimum width=3cm, minimum height=1.2cm, align=center, font=\small},
+  ai/.style={draw=accent, thick, rounded corners=5pt, fill=accent!10,
+             minimum width=3cm, minimum height=1.2cm, align=center, font=\small\bfseries},
+  arr/.style={-{Stealth[length=3mm]}, very thick, draw=hermetica}
+]
+\node[pstep] (q) {Requête\\utilisateur};
+\node[ai, right=1cm of q] (model) {Modèle NLP\\MiniLM (384d)};
+\node[pstep, right=1cm of model] (vec) {Vecteur\\normalisé};
+\node[ai, right=1cm of vec] (sim) {Similarité\\cosinus};
+\node[pstep, right=1cm of sim] (res) {Top-12\\ouvrages};
+
+\draw[arr] (q) -- (model);
+\draw[arr] (model) -- (vec);
+\draw[arr] (vec) -- (sim);
+\draw[arr] (sim) -- (res);
+
+\node[draw=blue!50!black, thick, fill=blue!8, rounded corners=5pt,
+      below=1.3cm of sim, minimum width=3cm, minimum height=1.2cm, align=center, font=\small]
+      (db) {Vecteurs des ouvrages\\(pgvector / SQLite)};
+\draw[arr, draw=blue!50!black] (db) -- (sim);
+\end{tikzpicture}%
+}
+\caption{Pipeline de la recherche sémantique}
+\end{figure}
+
+\section{Le modèle de langage}
+
+Le modèle retenu est \texttt{paraphrase-multilingual-MiniLM-L12-v2} de la bibliothèque \texttt{sentence-transformers}. Multilingue (il gère le français comme l'anglais), léger et exécutable sur CPU, il produit des vecteurs de dimension~384. Le chargement du modèle étant coûteux, il est instancié \emph{une seule fois} par processus puis mis en cache.
+
+\begin{lstlisting}[language=Python, caption=products/embeddings.py --- chargement et vectorisation]
+from functools import lru_cache
+
+EMBEDDING_DIMENSIONS = 384
+MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
+
+@lru_cache(maxsize=1)
+def get_model():
+    """Charge (puis met en cache) le modele sentence-transformers."""
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer(MODEL_NAME)
+
+def embed_text(text):
+    """Transforme un texte en vecteur normalise (L2=1), ou None si vide."""
+    if not text or not text.strip():
+        return None
+    vector = get_model().encode(text, normalize_embeddings=True)
+    return vector.tolist()
+\end{lstlisting}
+
+\section{Stockage des vecteurs}
+
+Chaque \texttt{Product} possède un champ \texttt{description\_embedding} de type \texttt{VectorField} (pgvector), recalculé automatiquement à l'enregistrement à partir du titre, de l'auteur et de la description. Si le modèle NLP est indisponible, la sauvegarde n'échoue pas : le vecteur reste simplement nul.
+
+\begin{lstlisting}[language=Python, caption=products/models.py --- régénération du vecteur]
+def save(self, *args, **kwargs):
+    update_embedding = kwargs.pop("update_embedding", True)
+    if update_embedding:
+        try:
+            self.description_embedding = embed_text(self.embedding_source_text())
+        except Exception:
+            pass  # environnement sans dependances NLP : on n'echoue pas
+    super().save(*args, **kwargs)
+\end{lstlisting}
+
+\section{Une recherche portable : pgvector \emph{ou} fallback Python}
+
+Le défi central de cette fonctionnalité fut la \textbf{portabilité}. En production, le projet tourne sur PostgreSQL avec l'extension pgvector, qui calcule la distance cosinus directement en base, de façon indexée. Mais en développement local, le projet utilise SQLite, qui ne connaît pas pgvector.
+
+La solution adoptée rend la vue \textbf{agnostique du backend} : elle teste \texttt{connection.vendor} et choisit la stratégie adaptée. Sur PostgreSQL, elle délègue à \texttt{pgvector.CosineDistance} ; sinon, elle calcule la similarité cosinus \emph{en Python}, en mémoire. Le catalogue étant modeste, ce parcours reste instantané. \textbf{Résultat : l'Oracle est pleinement testable en local, sans Docker.}
+
+\begin{lstlisting}[language=Python, caption=products/views.py --- recherche agnostique du backend]
+def _semantic_search(query_vector, limit=12):
+    candidates = (Product.objects
+        .filter(is_active=True, description_embedding__isnull=False)
+        .select_related('category'))
+
+    if connection.vendor == 'postgresql':
+        from pgvector.django import CosineDistance
+        return list(candidates
+            .annotate(distance=CosineDistance('description_embedding', query_vector))
+            .order_by('distance')[:limit])
+
+    # Fallback portable (SQLite) : similarite cosinus calculee en Python.
+    scored = []
+    for product in candidates:
+        if product.description_embedding is None:
+            continue
+        scored.append((cosine_similarity(query_vector,
+                                         product.description_embedding), product))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [product for _, product in scored[:limit]]
+\end{lstlisting}
+
+\section{Intégration au déploiement}
+
+Pour éviter un téléchargement lent au premier appel, le modèle NLP est \textbf{pré-baké dans l'image Docker}. Au démarrage du conteneur web, la commande \texttt{backfill\_embeddings} calcule les vecteurs manquants, juste après les migrations.
+
+\begin{lstlisting}[language=bash, caption=Dockerfile --- pré-téléchargement du modèle]
+RUN python -c "from sentence_transformers import SentenceTransformer; \
+    SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')"
+\end{lstlisting}
+
+\section{Résultats observés}
+
+Sur un échantillon d'ouvrages ésotériques, l'Oracle classe correctement les résultats par le sens, sans correspondance lexicale :
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|X|l|}
+\hline
+\rowcolor{hermetica!20} \textbf{Requête (intention)} & \textbf{1\textsuperscript{er} résultat} \\
+\hline
+\guillemotleft{} changer le plomb en or \guillemotright{} & Le Grand \OE uvre (alchimie) \\
+\hline
+\guillemotleft{} soigner avec des herbes \guillemotright{} & Le Jardin des Simples (botanique médicinale) \\
+\hline
+\guillemotleft{} le mouvement des planètes \guillemotright{} & Voix des Astres (astrologie) \\
+\hline
+\guillemotleft{} lire l'avenir dans les cartes \guillemotright{} & Cartes du Destin (tarot) \\
+\hline
+\end{tabularx}
+\caption{Exemples de classements produits par l'Oracle}
+\end{table}
+
+\section{Synthèse de la roadmap IA}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|l|X|c|}
+\hline
+\rowcolor{hermetica!20} \textbf{Fonctionnalité} & \textbf{Description} & \textbf{Statut} \\
+\hline
+Recherche sémantique & Embeddings + similarité cosinus (Oracle) & \textcolor{green!60!black}{\textbf{Implémenté}} \\
+\hline
+Produits associés & Filtrage par catégorie (règle métier) & \textcolor{green!60!black}{Implémenté} \\
+\hline
+Recommandations CF & Filtrage collaboratif basé sur l'historique & \textcolor{orange}{Planifié v3} \\
+\hline
+Chatbot ésotérique & Assistant conversationnel hermétique & \textcolor{gray}{Concept} \\
+\hline
+\end{tabularx}
+\caption{Roadmap des fonctionnalités IA}
+\end{table}
+
+% ============================================================================
+\chapter{Mesures de sécurité et confidentialité}
+% ============================================================================
+
+\section{Sécurité applicative Django}
+
+\subsection{Protection CSRF}
+Django active par défaut le middleware \texttt{CsrfViewMiddleware} qui génère et valide un token CSRF pour chaque formulaire POST. Tous les formulaires du projet incluent le tag \verb|{% csrf_token %}|.
+
+\subsection{Authentification et mots de passe}
+Django utilise l'algorithme \textbf{PBKDF2-SHA256} pour hacher les mots de passe ; aucun n'est stocké en clair. La validation (longueur, complexité) est configurée dans \texttt{AUTH\_PASSWORD\_VALIDATORS}.
+
+\subsection{Protection XSS}
+Les templates Django échappent automatiquement les variables HTML, protégeant contre l'injection de scripts.
+
+\subsection{Contrôle d'accès}
+Le décorateur \texttt{@login\_required} protège les vues sensibles (profil, panier). L'interface admin est réservée aux utilisateurs \texttt{is\_staff=True}.
+
+\section{Sécurité de configuration}
+
+\subsection{Gestion des secrets}
+Les valeurs sensibles sont externalisées dans un fichier \texttt{.env} (non versionné), dont un modèle \texttt{.env.example} est fourni :
+
+\begin{lstlisting}[language=bash, caption=Variables d'environnement sensibles]
+SECRET_KEY=change-this-in-production
+DB_PASSWORD=strong_password_here
+DEBUG=False
+ALLOWED_HOSTS=localhost,127.0.0.1
+\end{lstlisting}
+
+\subsection{DEBUG désactivé et ALLOWED\_HOSTS}
+\texttt{DEBUG=False} empêche la fuite de traces détaillées, et \texttt{ALLOWED\_HOSTS} restreint les hôtes autorisés (protection contre les attaques Host Header).
+
+\section{Sécurité de l'infrastructure}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Isolation réseau} : seuls les services Docker communiquent en interne ; seul Nginx est exposé (port 8032) ;
+  \item \textbf{PostgreSQL non exposé} : la base n'est accessible que depuis le conteneur Django ;
+  \item \textbf{Conteneur non-root} : l'application s'exécute sous l'utilisateur \texttt{appuser} ;
+  \item \textbf{CSRF\_TRUSTED\_ORIGINS} : configuré pour valider les origines en production.
+\end{itemize}
+
+% ============================================================================
+\chapter{Description du déploiement}
+% ============================================================================
+
+\section{Architecture de déploiement Docker}
+
+Le projet utilise Docker Compose pour orchestrer trois services interdépendants. Notons l'image de base de données \texttt{pgvector/pgvector:pg16}, qui embarque l'extension vectorielle requise par l'Oracle, et l'inclusion de \texttt{backfill\_embeddings} dans la commande de démarrage.
+
+\begin{lstlisting}[language=yaml, caption=docker-compose.yaml (extrait)]
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+    restart: unless-stopped
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             python manage.py backfill_embeddings &&
+             gunicorn ecommerce_projet.wsgi:application
+               --bind 0.0.0.0:8000 --workers 3 --timeout 60"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8032:80"
+    depends_on:
+      - web
+\end{lstlisting}
+
+\section{Volumes persistants}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{postgres\_data} : données PostgreSQL persistées entre les redémarrages ;
+  \item \textbf{static\_volume} : fichiers statiques collectés (\texttt{collectstatic}) ;
+  \item \textbf{media\_volume} : images uploadées par l'admin.
+\end{itemize}
+
+\section{Procédure de déploiement}
+
+\subsection{Déploiement Docker}
+\begin{lstlisting}[language=bash, caption=Déploiement conteneurisé]
+git clone https://github.com/hamzaahrim0/Catalogue-Hermetica-.git
+cd Catalogue-Hermetica-
+cp .env.example .env        # editer .env avec les vraies valeurs
+docker compose up --build -d
+\end{lstlisting}
+
+\subsection{Test local sans Docker (SQLite)}
+Grâce à la conception agnostique du backend, l'Oracle est testable localement :
+\begin{lstlisting}[language=bash, caption=Lancement local sur SQLite]
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py backfill_embeddings   # vectorise les ouvrages
+python manage.py runserver             # -> /products/oracle/
+\end{lstlisting}
+
+\section{Exigences système}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|l|}
+\hline
+\rowcolor{hermetica!20} \textbf{Ressource} & \textbf{Minimum recommandé} \\
+\hline
+CPU & 2 c\oe urs \\
+\hline
+RAM & 4 Go (le modèle NLP est chargé en mémoire) \\
+\hline
+Disque & 10 Go libres \\
+\hline
+Docker / Compose & 20.10+ / 2.0+ \\
+\hline
+\end{tabular}
+\caption{Prérequis de déploiement}
+\end{table}
+
+% ============================================================================
+\chapter{Description de la pipeline CI/CD}
+% ============================================================================
+
+\section{Philosophie CI/CD adoptée}
+
+Le projet adopte une approche CI/CD légère adaptée à un développement académique. L'automatisation repose sur Docker Compose et le script \texttt{deploy.sh}, avec une configuration documentée pour une intégration GitHub Actions future.
+
+\section{Pipeline CI proposée (GitHub Actions)}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  stage/.style={draw=hermetica, fill=hermetica!10, rounded corners=6pt,
+                minimum width=2.8cm, minimum height=1.2cm, font=\small\bfseries, align=center},
+  arr/.style={-{Stealth[length=3mm]}, thick, draw=accent},
+  label/.style={font=\footnotesize, color=gray}
+]
+\node[stage] (push)  at (0,0)     {Push\\GitHub};
+\node[stage] (lint)  at (3.5,0)   {Lint\\(flake8)};
+\node[stage] (test)  at (7,0)     {Tests\\Django};
+\node[stage] (build) at (10.5,0)  {Build\\Docker};
+\node[stage] (deploy) at (10.5,-3) {Deploy\\Production};
+\node[stage, fill=green!10, draw=green!60!black] (notif) at (7,-3) {Notification};
+
+\draw[arr] (push)  -- node[above, label] {trigger} (lint);
+\draw[arr] (lint)  -- node[above, label] {OK} (test);
+\draw[arr] (test)  -- node[above, label] {pass} (build);
+\draw[arr] (build) -- node[right, label] {main} (deploy);
+\draw[arr] (deploy) -- node[below, label] {success} (notif);
+\end{tikzpicture}%
+}
+\caption{Pipeline CI/CD proposée avec GitHub Actions}
+\end{figure}
+
+\section{Configuration GitHub Actions}
+
+\begin{lstlisting}[language=yaml, caption=.github/workflows/ci.yml (proposition)]
+name: CI/CD Hermetica Store
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt
+      - run: python manage.py migrate
+        env: { DB_HOST: localhost, DB_NAME: test_db }
+      - run: python manage.py test
+\end{lstlisting}
+
+\section{Script deploy.sh}
+
+\begin{lstlisting}[language=bash, caption=deploy.sh (résumé logique)]
+#!/bin/bash
+set -e
+git pull origin main
+docker compose build --no-cache
+docker compose up -d
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py collectstatic --noinput
+docker compose ps
+\end{lstlisting}
+
+% ============================================================================
+\chapter{Captures d'écran}
+% ============================================================================
+
+Cette section présente les principales interfaces de l'application, disponibles dans le répertoire \texttt{des screens/} du dépôt.
+
+\section{Page d'accueil}
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.98\textwidth]{home.png}}
+\caption{Page d'accueil --- vitrine de la boutique}
+\end{figure}
+
+\section{Catalogue}
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.98\textwidth]{catalogue.png}}
+\caption{Catalogue --- grille de produits, filtrage par catégorie}
+\end{figure}
+
+\section{Espace personnel}
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.7\textwidth]{profile.png}}
+\caption{Espace personnel --- informations du compte}
+\end{figure}
+
+\section{Oracle Sémantique}
+\begin{infobox}[Capture à ajouter]
+Une capture de l'Oracle Sémantique (\texttt{/products/oracle/}) en action --- une requête en langage naturel et ses résultats classés par le sens --- mettra en valeur la fonctionnalité phare du projet. Il suffit de l'enregistrer dans \texttt{des screens/oracle.png} puis d'ajouter\\ \texttt{\textbackslash includegraphics[width=\textbackslash textwidth, frame]\{oracle.png\}}.
+\end{infobox}
+
+% ============================================================================
+\chapter{Difficultés rencontrées}
+% ============================================================================
+
+\section{Difficultés techniques}
+
+\subsection{Portabilité de la recherche vectorielle (pgvector vs SQLite)}
+La principale difficulté fut de faire fonctionner l'Oracle aussi bien en production (PostgreSQL/pgvector) qu'en local (SQLite). L'opérateur de distance cosinus de pgvector n'existe pas sur SQLite. La solution a consisté à rendre la vue agnostique du backend (\texttt{connection.vendor}) : délégation à pgvector côté Postgres, calcul Python côté SQLite. Le \texttt{VectorField} se sérialisant en texte, il fait correctement l'aller-retour sur SQLite, ce qui a été vérifié empiriquement.
+
+\subsection{Compatibilité PyTorch / NumPy}
+PyTorch 2.2 ayant été compilé pour NumPy 1.x, l'installation de NumPy 2.x provoquait une erreur d'initialisation (\texttt{\_ARRAY\_API not found}). La contrainte \texttt{numpy<2} a résolu le conflit.
+
+\subsection{Coût de chargement du modèle NLP}
+Le modèle sentence-transformers est lourd à charger. Deux optimisations : son instanciation unique par processus via \texttt{@lru\_cache}, et son \emph{pré-bake} dans l'image Docker pour éviter un téléchargement au premier appel.
+
+\subsection{Configuration de PostgreSQL avec Docker}
+Django ne doit démarrer qu'une fois PostgreSQL prêt. Le mécanisme \texttt{healthcheck} associé à \texttt{depends\_on: condition: service\_healthy} garantit le bon ordre de démarrage.
+
+\subsection{Fichiers statiques en production}
+En production (\texttt{DEBUG=False}), Django ne sert plus les statiques. La combinaison WhiteNoise + volumes Nginx résout le service des fichiers statiques et médias.
+
+\section{Difficultés conceptuelles}
+
+\subsection{Organisation des applications Django}
+La séparation des responsabilités entre \texttt{products} et \texttt{accounts} a nécessité une réflexion sur les dépendances inter-applications et le recours à \texttt{settings.AUTH\_USER\_MODEL} plutôt qu'à un import direct du modèle \texttt{User}.
+
+\subsection{Choix d'un panier en session}
+Plutôt qu'un modèle persistant, le panier a été conçu en session : adapté à un état volatil, il évite une table dédiée et simplifie les vues, au prix d'une non-persistance entre appareils.
+
+% ============================================================================
+\chapter{Conclusion et perspectives}
+% ============================================================================
+
+\section{Bilan du projet}
+
+Le projet \textbf{Hermetica Store} constitue une application Django complète et fonctionnelle, couvrant l'ensemble du spectre d'un projet e-commerce --- de la modélisation des données au déploiement --- et enrichie d'une fonctionnalité d'IA réellement opérationnelle. Les principaux objectifs ont été atteints :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Architecture Django modulaire et maintenable (\texttt{products}, \texttt{accounts}) ;
+  \item Catalogue complet avec filtrage, pagination et produits associés ;
+  \item \textbf{Oracle Sémantique} : recherche par le sens, portable SQLite/PostgreSQL ;
+  \item Système d'authentification sécurisé et panier en session ;
+  \item Interface d'administration personnalisée ;
+  \item Infrastructure Docker prête pour la production (Nginx + Gunicorn + PostgreSQL/pgvector).
+\end{itemize}
+
+\section{Compétences acquises}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Le pattern MVT de Django et l'ORM pour la modélisation relationnelle ;
+  \item L'intégration d'un modèle NLP (embeddings) et de la recherche vectorielle ;
+  \item La conception d'un code portable entre deux moteurs de base de données ;
+  \item La conteneurisation avec Docker et Docker Compose ;
+  \item Les bonnes pratiques de sécurité web (CSRF, hachage, secrets) ;
+  \item La configuration d'un reverse proxy Nginx.
+\end{itemize}
+
+\section{Perspectives d'évolution}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|l|X|c|}
+\hline
+\rowcolor{hermetica!20} \textbf{Fonctionnalité} & \textbf{Description} & \textbf{Version cible} \\
+\hline
+Index pgvector (HNSW) & Indexation vectorielle pour passer à l'échelle & v2.5 \\
+\hline
+Paiement en ligne & Intégration Stripe pour les transactions réelles & v3.0 \\
+\hline
+API REST & Django REST Framework pour une SPA ou app mobile & v3.0 \\
+\hline
+Recommandations IA & Filtrage collaboratif sur l'historique & v3.0 \\
+\hline
+Avis et notes & Reviews clients sur les fiches produit & v2.5 \\
+\hline
+Tests automatisés & Suite de tests unitaires et d'intégration & v2.5 \\
+\hline
+CI/CD GitHub Actions & Pipeline test $\rightarrow$ build $\rightarrow$ deploy & v2.5 \\
+\hline
+\end{tabularx}
+\caption{Roadmap des évolutions futures}
+\end{table}
+
+\section{Mot de fin}
+
+Hermetica Store illustre qu'un framework comme Django, combiné à une infrastructure Docker bien pensée et à une couche d'intelligence artificielle maîtrisée, permet de livrer en un temps réduit une application web robuste, sécurisée et prête pour la production. La thématique ésotérique a servi de fil directeur cohérent, jusque dans l'Oracle Sémantique --- une recherche qui, à l'image de l'herméneutique hermétique, cherche le sens derrière les mots.
+
+\bigskip
+\begin{center}
+\begin{tikzpicture}
+  \draw[accent, line width=2pt] (0,0) -- (10,0);
+  \node[font=\large\itshape, color=hermetica] at (5, -0.6)
+    {``\,As above, so below --- du code bien conçu, une expérience bien vécue.\,''};
+\end{tikzpicture}
+\end{center}
+
+% ============================================================================
+%  RÉFÉRENCES
+% ============================================================================
+\chapter*{Références}
+\addcontentsline{toc}{chapter}{Références}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item Django Software Foundation. \textit{Django Documentation}. \url{https://docs.djangoproject.com/}
+  \item pgvector. \textit{Open-source vector similarity search for Postgres}. \url{https://github.com/pgvector/pgvector}
+  \item Reimers, N. \& Gurevych, I. \textit{Sentence-Transformers (SBERT)}. \url{https://www.sbert.net/}
+  \item Docker Inc. \textit{Docker Compose Reference}. \url{https://docs.docker.com/compose/}
+  \item Nginx. \textit{Nginx Documentation}. \url{https://nginx.org/en/docs/}
+  \item PostgreSQL Global Development Group. \textit{PostgreSQL 16 Documentation}. \url{https://www.postgresql.org/docs/16/}
+  \item Gunicorn. \textit{Python WSGI HTTP Server}. \url{https://gunicorn.org/}
+  \item TAHIRI, I. \& AHRIM, H. \textit{Dépôt GitHub --- Catalogue-Hermetica-}. \url{https://github.com/hamzaahrim0/Catalogue-Hermetica-}
+\end{enumerate}
+
+\end{document}
