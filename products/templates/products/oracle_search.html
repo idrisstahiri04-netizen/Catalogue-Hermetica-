@@ -1,0 +1,64 @@
+{% extends 'products/layout.html' %}
+
+{% block title %}Oracle Sémantique - Hermetica Store{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <h1 class="section-title">L'Oracle Sémantique</h1>
+    <p class="section-copy">
+        Ne cherchez pas un titre, formulez une intention. L'Oracle comprend le sens
+        de votre quête et vous guide vers les ouvrages qui y répondent.
+    </p>
+    <form method="get" action="{% url 'oracle_search' %}" class="oracle-form mt-3">
+        <div class="input-group">
+            <input type="text" name="q" class="form-control form-control-lg"
+                   value="{{ query }}" autofocus
+                   placeholder="Ex : la transmutation de l'âme et le feu secret">
+            <button type="submit" class="btn btn-primary btn-lg">Interroger</button>
+        </div>
+    </form>
+</section>
+
+{% if error %}
+    <div class="alert alert-warning">{{ error }}</div>
+{% endif %}
+
+{% if query and not error %}
+    <p class="section-copy">
+        {% if results %}Les ouvrages les plus proches de votre quête :{% else %}Aucun ouvrage ne résonne avec cette intention pour l'instant.{% endif %}
+    </p>
+
+    <ul class="book-grid">
+        {% for product in results %}
+            <li class="book-card">
+                <a class="book-cover" href="{% url 'product_detail' product.id %}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="Couverture de {{ product.name }}">
+                    {% endif %}
+                </a>
+                <div class="book-copy">
+                    {% if product.category %}
+                        <a class="book-category" href="{% url 'category_detail' product.category.id %}">{{ product.category.name }}</a>
+                    {% endif %}
+                    <h3>
+                        <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                    </h3>
+                    {% if product.author %}
+                        <p class="book-author">{{ product.author }}</p>
+                    {% endif %}
+                    <p class="book-description">{{ product.description|truncatechars:170 }}</p>
+                    <div class="book-meta">
+                        <span>{{ product.price }} MAD</span>
+                        <span>{% if product.stock > 0 %}{{ product.stock }} en stock{% else %}Rupture{% endif %}</span>
+                    </div>
+                    <div class="product-actions">
+                        <a href="{% url 'product_detail' product.id %}" class="btn btn-primary btn-sm">
+                            Voir la fiche
+                        </a>
+                    </div>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

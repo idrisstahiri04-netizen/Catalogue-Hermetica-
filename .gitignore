@@ -51,3 +51,6 @@ db.sqlite3-journal
 *.pyc
 .AppleDouble
 .LSOverride
+
+# Claude Code
+.claude/

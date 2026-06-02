@@ -2,10 +2,12 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import connection
 from django.db.models import Count, Q
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
+from .embeddings import cosine_similarity, embed_text
 from .models import Category, Product
 
 
@@ -31,6 +33,67 @@ def product_list(request):
         'category_total': categories.count(),
     }
     return render(request, 'products/product_list.html', context)
+
+
+def _semantic_search(query_vector, limit=12):
+    """Renvoie les ouvrages les plus proches du vecteur de la requête.
+
+    Sur PostgreSQL on délègue le calcul à pgvector (indexé, côté base). Sur les
+    autres backends (ex. SQLite en local) pgvector n'existe pas : on récupère les
+    vecteurs et on calcule la similarité cosinus en Python. Le catalogue étant
+    modeste, ce parcours en mémoire reste instantané.
+    """
+    candidates = (
+        Product.objects.filter(is_active=True, description_embedding__isnull=False)
+        .select_related('category')
+    )
+
+    if connection.vendor == 'postgresql':
+        from pgvector.django import CosineDistance
+
+        return list(
+            candidates
+            .annotate(distance=CosineDistance('description_embedding', query_vector))
+            .order_by('distance')[:limit]
+        )
+
+    scored = []
+    for product in candidates:
+        embedding = product.description_embedding
+        if embedding is None:
+            continue
+        scored.append((cosine_similarity(query_vector, embedding), product))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [product for _, product in scored[:limit]]
+
+
+def oracle_search(request):
+    """Oracle Sémantique : recherche d'ouvrages par le sens de la requête.
+
+    On vectorise l'intention de l'utilisateur puis on retrouve les ouvrages dont
+    le vecteur est le plus proche (similarité cosinus). Fonctionne sur PostgreSQL
+    (pgvector) comme sur SQLite (fallback Python), donc testable en local sans
+    Docker.
+    """
+    query = (request.GET.get('q') or '').strip()
+    results = []
+    error = None
+
+    if query:
+        try:
+            query_vector = embed_text(query)
+        except Exception:
+            query_vector = None
+            error = "L'Oracle est momentanément indisponible. Réessayez plus tard."
+
+        if query_vector is not None:
+            results = _semantic_search(query_vector)
+
+    return render(request, 'products/oracle_search.html', {
+        'query': query,
+        'results': results,
+        'error': error,
+    })
 
 
 def product_detail(request, product_id):

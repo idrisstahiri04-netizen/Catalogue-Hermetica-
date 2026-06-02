@@ -3,6 +3,7 @@ from . import views
 
 urlpatterns = [
     path('', views.product_list, name='product_list'),
+    path('oracle/', views.oracle_search, name='oracle_search'),
     path('<int:product_id>/', views.product_detail, name='product_detail'),
     path('categories/', views.category_list, name='category_list'),
     path('categories/<int:category_id>/', views.category_detail, name='category_detail'),
